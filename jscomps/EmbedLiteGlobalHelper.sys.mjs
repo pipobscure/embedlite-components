@@ -199,6 +199,11 @@ EmbedLiteGlobalHelper.prototype = {
       }
       case "profile-after-change": {
         this._migratePreferences();
+        // Keep logins (session cookies) across restarts.
+        const { EmbedLiteSessionCookies } = ChromeUtils.importESModule(
+          "resource://embedlite-components/EmbedLiteSessionCookies.sys.mjs"
+        );
+        EmbedLiteSessionCookies.init();
         break;
       }
       case "xpcom-shutdown": {

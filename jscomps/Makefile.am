@@ -21,6 +21,7 @@ jscomps_manifest_DATA = \
 	EmbedLiteConsoleListener.sys.mjs \
 	EmbedLiteChromeManager.sys.mjs \
 	EmbedLiteSearchEngine.sys.mjs \
+	EmbedLiteSessionCookies.sys.mjs \
 	UserAgentOverrideHelper.sys.mjs \
 	XPIDialogService.sys.mjs \
 	PrivateDataManager.sys.mjs \
