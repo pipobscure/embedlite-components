@@ -170,6 +170,12 @@ EmbedLiteGlobalHelper.prototype = {
         Services.obs.addObserver(this, "xpcom-shutdown", false);
         Services.obs.addObserver(this, "profile-after-change", false);
 
+        // Answer WebAuthn questions (passkey choice, PIN, attestation).
+        const { EmbedLiteWebAuthnPrompt } = ChromeUtils.importESModule(
+          "resource://embedlite-components/EmbedLiteWebAuthnPrompt.sys.mjs"
+        );
+        EmbedLiteWebAuthnPrompt.init();
+
         // The XPCOM contract alone no longer registers a network protocol.
         // Process scripts also run in the parent and in future content processes.
         Services.ppmm.loadProcessScript("data:application/javascript," + encodeURIComponent(`
