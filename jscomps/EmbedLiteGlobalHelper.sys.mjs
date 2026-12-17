@@ -176,6 +176,13 @@ EmbedLiteGlobalHelper.prototype = {
         );
         EmbedLiteWebAuthnPrompt.init();
 
+        // Report the embedding's display mode (e.g. a web app's standalone
+        // window) to pages through the display-mode media feature.
+        const { EmbedLiteDisplayMode } = ChromeUtils.importESModule(
+          "resource://embedlite-components/EmbedLiteDisplayMode.sys.mjs"
+        );
+        EmbedLiteDisplayMode.init();
+
         // The XPCOM contract alone no longer registers a network protocol.
         // Process scripts also run in the parent and in future content processes.
         Services.ppmm.loadProcessScript("data:application/javascript," + encodeURIComponent(`
