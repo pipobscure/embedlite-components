@@ -169,6 +169,7 @@ EmbedLiteGlobalHelper.prototype = {
         Services.obs.addObserver(this, "invalidformsubmit", false);
         Services.obs.addObserver(this, "xpcom-shutdown", false);
         Services.obs.addObserver(this, "profile-after-change", false);
+        Services.obs.addObserver(this, "document-element-inserted", false);
 
         // Answer WebAuthn questions (passkey choice, PIN, attestation).
         const { EmbedLiteWebAuthnPrompt } = ChromeUtils.importESModule(
@@ -213,12 +214,34 @@ EmbedLiteGlobalHelper.prototype = {
         EmbedLiteSessionCookies.init();
         break;
       }
+      case "document-element-inserted": {
+        this._prepareAboutSupport(aSubject);
+        break;
+      }
       case "xpcom-shutdown": {
         Logger.debug("EmbedLiteGlobalHelper xpcom-shutdown");
         Services.obs.removeObserver(this, "invalidformsubmit", false);
         Services.obs.removeObserver(this, "xpcom-shutdown", false);
         break;
       }
+    }
+  },
+
+  // about:support lists add-ons through the AddonManager, which EmbedLite does
+  // not start with the browser. The page fills in only once every section has
+  // its data, so the failing add-on query left it empty. Start the
+  // AddonManager when about:support opens, before the page asks for its data.
+  _prepareAboutSupport(aDocument) {
+    if (!aDocument.documentURI?.toLowerCase().startsWith("about:support")) {
+      return;
+    }
+    Services.obs.removeObserver(this, "document-element-inserted");
+    try {
+      Cc["@mozilla.org/addons/integration;1"]
+        .getService(Ci.nsIObserver)
+        .observe(null, "addons-startup", null);
+    } catch (e) {
+      Logger.warn("EmbedLiteGlobalHelper could not start the AddonManager:", e);
     }
   },
 
