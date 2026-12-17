@@ -10,6 +10,7 @@ jscomps_manifest_DATA = \
 	ContentPermissionManager.sys.mjs \
 	EmbedLiteGlobalHelper.sys.mjs \
 	EmbedLiteWebAuthnPrompt.sys.mjs \
+	EmbedLiteAlertsService.sys.mjs \
 	EmbedLiteDateTimePickerParent.sys.mjs \
 	EmbedLiteNetErrorChild.sys.mjs \
 	EmbedLitePromptParent.sys.mjs \

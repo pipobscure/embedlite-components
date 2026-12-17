@@ -184,6 +184,12 @@ EmbedLiteGlobalHelper.prototype = {
         );
         EmbedLiteDisplayMode.init();
 
+        // Show web notifications through the application.
+        const { EmbedLiteAlerts } = ChromeUtils.importESModule(
+          "resource://embedlite-components/EmbedLiteAlertsService.sys.mjs"
+        );
+        EmbedLiteAlerts.register();
+
         // The XPCOM contract alone no longer registers a network protocol.
         // Process scripts also run in the parent and in future content processes.
         Services.ppmm.loadProcessScript("data:application/javascript," + encodeURIComponent(`
@@ -212,6 +218,9 @@ EmbedLiteGlobalHelper.prototype = {
           "resource://embedlite-components/EmbedLiteSessionCookies.sys.mjs"
         );
         EmbedLiteSessionCookies.init();
+        ChromeUtils.importESModule(
+          "resource://embedlite-components/EmbedLiteAlertsService.sys.mjs"
+        ).EmbedLiteAlerts.removeOldIcons();
         break;
       }
       case "document-element-inserted": {
