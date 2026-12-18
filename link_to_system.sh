@@ -33,6 +33,8 @@ jscomps/EmbedLiteWebRTCChild.sys.mjs
 jscomps/EmbedLiteWebRTCParent.sys.mjs
 jscomps/EmbedLiteWebRTCProcessChild.sys.mjs
 jscomps/EmbedLiteWebRTCProcessParent.sys.mjs
+jscomps/EmbedLiteMediaProcessChild.sys.mjs
+jscomps/EmbedLiteMediaProcessParent.sys.mjs
 jscomps/EmbedLiteConsoleListener.sys.mjs
 jscomps/EmbedPrefService.sys.mjs
 jscomps/EmbedLiteChromeManager.sys.mjs

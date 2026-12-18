@@ -139,6 +139,25 @@ try {
   }
 }
 
+try {
+  ChromeUtils.registerProcessActor("EmbedLiteMediaProcess", {
+    kind: "JSProcessActor",
+    parent: {
+      esModuleURI:
+        "resource://embedlite-components/EmbedLiteMediaProcessParent.sys.mjs",
+    },
+    child: {
+      esModuleURI:
+        "resource://embedlite-components/EmbedLiteMediaProcessChild.sys.mjs",
+      observers: ["media-decoder-info"],
+    },
+  });
+} catch (error) {
+  if (error.result !== Cr.NS_ERROR_DOM_NOT_SUPPORTED_ERR) {
+    throw error;
+  }
+}
+
 // Keep the recipe manager eagerly initialized for password-manager queries.
 void LoginManagerParent.recipeParentPromise;
 

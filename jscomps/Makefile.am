@@ -19,6 +19,8 @@ jscomps_manifest_DATA = \
 	EmbedLiteWebRTCParent.sys.mjs \
 	EmbedLiteWebRTCProcessChild.sys.mjs \
 	EmbedLiteWebRTCProcessParent.sys.mjs \
+	EmbedLiteMediaProcessChild.sys.mjs \
+	EmbedLiteMediaProcessParent.sys.mjs \
 	EmbedLiteConsoleListener.sys.mjs \
 	EmbedLiteChromeManager.sys.mjs \
 	EmbedLiteSearchEngine.sys.mjs \
