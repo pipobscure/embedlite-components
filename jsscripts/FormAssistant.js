@@ -125,7 +125,8 @@ FormAssistant.prototype = {
     // We only present suggestions if the form value is empty; this is so that:
     // 1. user selections will "replace" the full contents of the field; and
     // 2. we avoid synchronous search of the login database on every keypress.
-    if (!aElement.form || aElement.value) {
+    // Login fields outside a form count too: many sign-in pages have none.
+    if (aElement.value) {
       aCallback([]);
       return;
     }
@@ -323,7 +324,7 @@ var LoginUtils = {
 
     // A blank or missing action submits to where it came from.
     if (uriString == "")
-      uriString = form.baseURI; // ala bug 297761
+      uriString = (form || element.ownerDocument).baseURI; // ala bug 297761
 
     return this._getPasswordOrigin(uriString, true);
   },
