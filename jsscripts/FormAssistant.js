@@ -132,6 +132,14 @@ FormAssistant.prototype = {
     }
 
     let windowGlobal = aElement.ownerDocument?.defaultView?.windowGlobalChild;
+    if (aElement.type === "password") {
+      // No usernames for a password field, only unlocking a password manager.
+      this._unlockSuggestion(windowGlobal).then(suggestion => {
+        aCallback(suggestion && aElement.value === aSearchString ? [suggestion] : []);
+      });
+      return;
+    }
+
     let loginManager = windowGlobal?.getActor("LoginManager");
     if (!loginManager) {
       Logger.warn("FormAssistant could not get the LoginManager actor");
@@ -256,12 +264,12 @@ FormAssistant.prototype = {
     sendAsyncMessage("FormAssist:Hide", []);
   },
 
-  // We only want to show login suggestions for certain elements
+  // We only want to show login suggestions for certain elements: password
+  // fields get only the unlock suggestion (see _getAutoCompleteSuggestions)
   _isAutoComplete: function(aElement) {
     return (ChromeUtils.getClassName(aElement) === "HTMLInputElement") &&
            !aElement.readOnly &&
            !this._isDisabledElement(aElement) &&
-           (aElement.type !== "password") &&
            (aElement.autocomplete !== "off");
   },
 
