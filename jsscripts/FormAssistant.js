@@ -123,9 +123,8 @@ FormAssistant.prototype = {
       return;
     }
 
-    let loginManager = aElement.ownerGlobal.windowGlobalChild?.getActor(
-      "LoginManager"
-    );
+    let windowGlobal = aElement.ownerDocument?.defaultView?.windowGlobalChild;
+    let loginManager = windowGlobal?.getActor("LoginManager");
     if (!loginManager) {
       Logger.warn("FormAssistant could not get the LoginManager actor");
       aCallback([]);
