@@ -5,6 +5,23 @@
 const Cc = Components.classes;
 const Ci = Components.interfaces;
 const Cr = Components.results;
+const Cu = Components.utils;
+
+// The login storage, which can keep logins in a credential provider (see
+// passwordmgr/passwordstorage.sys.mjs), replaces the engine's. The login
+// manager imports it from resource://passwordmgr/ when it starts, after the
+// embedlite-startup services. A manifest entry cannot do this: EmbedLite's
+// manifests are read before the engine's, whose mapping would win.
+Services.io
+  .getProtocolHandler("resource")
+  .QueryInterface(Ci.nsIResProtocolHandler)
+  .setSubstitution(
+    "passwordmgr",
+    Services.io.newURI("resource://embedlite-components/passwordmgr/")
+  );
+if (Cu.isESModuleLoaded("resource://gre/modules/LoginManager.sys.mjs")) {
+  console.error("EmbedLiteGlobalHelper: the login manager started with the engine's storage");
+}
 
 const { LoginManagerParent } = ChromeUtils.importESModule("resource://gre/modules/LoginManagerParent.sys.mjs");
 
@@ -160,6 +177,32 @@ try {
 
 // Keep the recipe manager eagerly initialized for password-manager queries.
 void LoginManagerParent.recipeParentPromise;
+
+// Logins from a credential provider: hear its state from the application,
+// and fill pages once it is unlocked.
+ChromeUtils.importESModule(
+  "resource://embedlite-components/EmbedLiteCredentials.sys.mjs"
+).EmbedLiteCredentials.init();
+try {
+  ChromeUtils.registerWindowActor("EmbedLiteCredentials", {
+    parent: {
+      esModuleURI:
+        "resource://embedlite-components/EmbedLiteCredentialsParent.sys.mjs",
+    },
+    child: {
+      esModuleURI:
+        "resource://embedlite-components/EmbedLiteCredentialsChild.sys.mjs",
+      events: {
+        focusin: { capture: true, mozSystemGroup: true },
+      },
+    },
+    allFrames: true,
+  });
+} catch (error) {
+  if (error.result !== Cr.NS_ERROR_DOM_NOT_SUPPORTED_ERR) {
+    throw error;
+  }
+}
 
 // Common helper service
 

@@ -31,8 +31,17 @@ jscomps_manifest_DATA = \
 	PrivateDataManager.sys.mjs \
 	EmbedliteDownloadManager.sys.mjs \
 	LoginsHelper.sys.mjs \
+	EmbedLiteCredentials.sys.mjs \
+	EmbedLiteCredentialsChild.sys.mjs \
+	EmbedLiteCredentialsParent.sys.mjs \
 	EmbedLiteWebrtcUI.sys.mjs \
 	IntentProtocolHandler.sys.mjs \
+	$(NULL)
+
+# Replaces the engine's login storage, see EmbedLiteGlobalHelper.sys.mjs.
+jscomps_passwordmgrdir=$(libdir)/mozembedlite/components/passwordmgr
+jscomps_passwordmgr_DATA = \
+	passwordmgr/passwordstorage.sys.mjs \
 	$(NULL)
 
 AM_CPPFLAGS = $(DEPS_CFLAGS)

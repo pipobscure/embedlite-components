@@ -33,6 +33,9 @@ FormAssistant.prototype = {
   // Weak-ref used to keep track of the currently focused element.
   _currentFocusedElement: null,
 
+  // The unlock suggestion offered last, see _unlockSuggestion.
+  _unlockSuggestionText: null,
+
   _init: function() {
     Logger.debug("JSScript: FormAssistant.js loaded");
     addEventListener("focus", this, true);
@@ -87,6 +90,10 @@ FormAssistant.prototype = {
         // If this element isn't focused, or its value hasn't changed,
         // don't show the suggestions
         if (currentElement !== this.focusedElement) {
+          break;
+        }
+
+        if (this._unlockSuggestionPicked(currentElement)) {
           break;
         }
 
@@ -150,11 +157,59 @@ FormAssistant.prototype = {
           suggestions.push(login.username);
         }
       }
-      aCallback(suggestions);
+      if (result.logins.length) {
+        aCallback(suggestions);
+        return;
+      }
+      // Nothing found: a locked credential provider may have the login.
+      this._unlockSuggestion(windowGlobal).then(suggestion => {
+        aCallback(suggestion && aElement.value === aSearchString ? [suggestion] : []);
+      });
     }, error => {
       Logger.warn("FormAssistant failed to get login suggestions:", error);
       aCallback([]);
     });
+  },
+
+  /**
+    * _unlockSuggestion
+    *
+    * With a credential provider (a password manager web app, see
+    * EmbedLiteCredentials.sys.mjs) that is locked or not running, the
+    * keyboard offers to unlock it: a suggestion with its name. The keyboard
+    * types a suggestion that is picked, so picking this one is recognised by
+    * its text (see _unlockSuggestionPicked).
+    *
+    * Resolves with the suggestion's text, or null.
+    */
+  _unlockSuggestion: function(aWindowGlobal) {
+    let credentials;
+    try {
+      credentials = aWindowGlobal.getActor("EmbedLiteCredentials");
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+    return credentials.state().then(state => {
+      this._unlockSuggestionText = state.enabled && !state.unlocked && state.name
+        ? "\u{1F511} " + state.name : null;
+      return this._unlockSuggestionText;
+    }, () => null);
+  },
+
+  _unlockSuggestionPicked: function(aElement) {
+    if (!this._unlockSuggestionText || aElement.value.trim() !== this._unlockSuggestionText) {
+      return false;
+    }
+    this._unlockSuggestionText = null;
+    aElement.value = "";
+    this._hideFormAssist(aElement);
+    try {
+      aElement.ownerDocument.defaultView.windowGlobalChild
+        .getActor("EmbedLiteCredentials").fillField(aElement);
+    } catch (e) {
+      Logger.warn("FormAssistant could not ask to unlock the credential provider:", e);
+    }
+    return true;
   },
 
   /**
